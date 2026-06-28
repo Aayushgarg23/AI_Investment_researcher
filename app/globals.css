@@ -101,15 +101,21 @@ a:hover {
   text-decoration: underline;
 }
 
-/* ── Institutional Cards (Flat, Crisp) ── */
 .research-card {
-  background: var(--ledger-raised);
+  background: rgba(24, 24, 27, 0.7); /* Translucent background */
+  backdrop-filter: blur(8px); /* Glassmorphism */
   border: 1px solid var(--ledger-line);
   border-radius: 4px; /* Sharper corners */
   padding: 1.25rem;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
-  transition: border-color 0.15s ease;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -2px rgba(0, 0, 0, 0.5); /* Soft premium shadow */
+  transition: border-color 0.15s ease, transform 0.2s ease, box-shadow 0.2s ease;
   position: relative;
+}
+
+.research-card:hover {
+  border-color: rgba(251, 191, 36, 0.15); /* Faint amber border on hover */
+  transform: translateY(-1px);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.6), 0 4px 6px -4px rgba(0, 0, 0, 0.6);
 }
 
 .research-card-header {
@@ -130,8 +136,63 @@ a:hover {
 }
 
 .score-bar-fill {
-  animation: progressFill 0.5s ease-out forwards;
+  animation: progressFill 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  position: relative;
 }
+
+/* Add a glowing tip to the score bar */
+.score-bar-fill::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 4px;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.4);
+  box-shadow: 0 0 4px 2px rgba(251, 191, 36, 0.4);
+  border-radius: 2px;
+}
+
+/* ── Skeleton Loading Animation ── */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.skeleton-box {
+  background: linear-gradient(
+    90deg,
+    var(--ledger-raised) 25%,
+    var(--ledger-hover) 50%,
+    var(--ledger-raised) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 2.5s infinite linear;
+  border-radius: 2px;
+}
+
+/* ── Entrance Animations ── */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fade-in {
+  animation: fadeInUp 0.5s ease-out forwards;
+  opacity: 0;
+}
+
+/* Stagger delays for sequential fade-in */
+.fade-in.delay-1 { animation-delay: 0.1s; }
+.fade-in.delay-2 { animation-delay: 0.2s; }
+.fade-in.delay-3 { animation-delay: 0.3s; }
+.fade-in.delay-4 { animation-delay: 0.4s; }
 
 /* ── Dashboard Grid Layout ── */
 .dashboard-grid {

@@ -9,6 +9,15 @@
 
 import { useState, useRef, useCallback, useEffect } from "react";
 import type { AgentState } from "@/lib/agent/state";
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+} from "recharts";
 
 interface MarketData {
   indices: Array<{ symbol: string; name: string; price: number; changesPercentage: number }>;
@@ -61,18 +70,67 @@ function StatusDot({ status }: { status: NodeStatus }) {
   return <span style={{ color: "var(--ledger-line)", fontSize: "0.75rem" }}>○</span>;
 }
 
+function Sparkline({ data, max, color }: { data: (number | null)[]; max: number; color: string }) {
+  const validData = data.filter((d): d is number => d !== null);
+  if (validData.length < 2) return null;
+
+  const min = 0; // Baseline is always 0 for these scores, or use min if negative
+  const range = max - min || 1;
+  
+  const width = 48;
+  const height = 14;
+  const step = width / (data.length - 1);
+  
+  let pathStr = "";
+  let first = true;
+  data.forEach((val, i) => {
+    if (val === null) return;
+    const x = i * step;
+    // For negative values in Altman, clamp to 0 or adjust min. 
+    // Since Altman max=5, min=-2 typically, let's just use actual min.
+    const actualMin = Math.min(...validData, 0);
+    const actualRange = max - actualMin || 1;
+    const y = height - ((val - actualMin) / actualRange) * height;
+    if (first) {
+      pathStr += `M ${x},${y}`;
+      first = false;
+    } else {
+      pathStr += ` L ${x},${y}`;
+    }
+  });
+
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: "0.375rem" }}>
+      <svg width={width} height={height} style={{ overflow: "visible", strokeLinecap: "round", strokeLinejoin: "round" }}>
+        <path d={pathStr} fill="none" stroke={color} strokeWidth="1.5" />
+        {data.map((val, i) => {
+          if (val === null) return null;
+          const x = i * step;
+          const actualMin = Math.min(...validData, 0);
+          const actualRange = max - actualMin || 1;
+          const y = height - ((val - actualMin) / actualRange) * height;
+          return <circle key={i} cx={x} cy={y} r="2" fill="var(--ledger-raised)" stroke={color} strokeWidth="1" />;
+        })}
+      </svg>
+      <span style={{ fontSize: "0.65rem", color: "var(--muted)" }}>5y Trend</span>
+    </div>
+  );
+}
+
 function ScoreBar({
   label,
   value,
   max,
   sublabel,
+  history,
 }: {
   label: string;
   value: number | null;
   max: number;
   sublabel?: string;
+  history?: (number | null)[];
 }) {
-  const pct = value !== null ? Math.min(100, (value / max) * 100) : 0;
+  const pct = value !== null ? Math.min(100, (Math.max(0, value) / max) * 100) : 0;
   const filled = value !== null;
 
   return (
@@ -91,9 +149,15 @@ function ScoreBar({
           style={{
             fontSize: "0.875rem",
             color: filled ? "var(--parchment)" : "var(--muted)",
+            display: "flex",
+            alignItems: "center",
+            gap: "0.75rem",
           }}
         >
-          {value !== null ? `${value}/${max}` : "—"}
+          {history && history.length > 1 && (
+            <Sparkline data={history} max={max} color="var(--amber-dim)" />
+          )}
+          {value !== null ? `${value.toFixed(value % 1 === 0 ? 0 : 2)}/${max}` : "—"}
         </span>
       </div>
       <div
@@ -144,6 +208,39 @@ function Card({
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
   return <div className="research-card-header">{children}</div>;
+}
+
+function FinancialsChart({ fundamentals }: { fundamentals: AgentState["fundamentals"] }) {
+  if (!fundamentals || fundamentals.length < 2) return null;
+
+  // Data comes in sorted newest to oldest. Reverse for charting.
+  const data = [...fundamentals].reverse().map((f) => ({
+    year: f.year.toString(),
+    Revenue: f.revenue ? f.revenue / 1e9 : 0,
+    NetIncome: f.netIncome ? f.netIncome / 1e9 : 0,
+  }));
+
+  return (
+    <Card className="dashboard-full fade-in delay-2">
+      <SectionTitle>Financial Performance (Billions USD)</SectionTitle>
+      <div style={{ height: "250px", width: "100%", marginTop: "1rem" }}>
+        <ResponsiveContainer width="100%" height="100%">
+          <LineChart data={data} margin={{ top: 5, right: 20, left: -20, bottom: 5 }}>
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--ledger-line)" vertical={false} />
+            <XAxis dataKey="year" stroke="var(--muted)" fontSize={12} tickLine={false} axisLine={false} />
+            <YAxis stroke="var(--muted)" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(val) => `$${val}B`} />
+            <Tooltip 
+              contentStyle={{ background: "var(--ledger-raised)", border: "1px solid var(--ledger-line)", borderRadius: "4px" }}
+              itemStyle={{ fontFamily: "var(--font-mono)", fontSize: "0.8rem" }}
+              labelStyle={{ color: "var(--muted)", marginBottom: "0.25rem" }}
+            />
+            <Line type="monotone" dataKey="Revenue" stroke="var(--amber)" strokeWidth={2} dot={{ r: 4, fill: "var(--ledger-raised)" }} activeDot={{ r: 6 }} />
+            <Line type="monotone" dataKey="NetIncome" stroke="var(--invest)" strokeWidth={2} dot={{ r: 4, fill: "var(--ledger-raised)" }} activeDot={{ r: 6 }} />
+          </LineChart>
+        </ResponsiveContainer>
+      </div>
+    </Card>
+  );
 }
 
 // ── Main Component ──
@@ -464,7 +561,7 @@ export default function Home() {
         {/* ── RIGHT COLUMN: Results ── */}
         <main style={{ padding: "1.5rem", overflowY: "auto" }}>
           {!hasRun && (
-            <div className="dashboard-grid">
+            <div className="dashboard-grid fade-in">
               <Card className="dashboard-full">
                 <SectionTitle>Market Overview</SectionTitle>
                 {marketLoading ? (
@@ -526,10 +623,29 @@ export default function Home() {
 
           {hasRun && (
             <div className="dashboard-grid">
+              {/* Loading Skeleton */}
+              {isRunning && !state.profile && !pipeline.error && !state.resolutionFailed && (
+                <>
+                  <Card className="dashboard-full fade-in">
+                    <div className="skeleton-box" style={{ height: "60px", width: "40%", marginBottom: "1rem" }} />
+                    <div className="skeleton-box" style={{ height: "20px", width: "20%" }} />
+                  </Card>
+                  <Card className="dashboard-full fade-in delay-1">
+                    <div className="skeleton-box" style={{ height: "250px", width: "100%" }} />
+                  </Card>
+                  <Card className="fade-in delay-2">
+                    <div className="skeleton-box" style={{ height: "300px", width: "100%" }} />
+                  </Card>
+                  <Card className="fade-in delay-3">
+                    <div className="skeleton-box" style={{ height: "300px", width: "100%" }} />
+                  </Card>
+                </>
+              )}
+
               {/* Resolution failure message */}
               {state.resolutionFailed && (
                 <Card
-                  className="dashboard-full"
+                  className="dashboard-full fade-in"
                   style={{
                     background: "var(--pass-bg)",
                     borderColor: "var(--pass)",
@@ -546,7 +662,7 @@ export default function Home() {
 
               {/* Company profile */}
               {state.profile && (
-                <div style={{ display: "flex", gap: "0.75rem", alignItems: "flex-start", flexWrap: "wrap" }}>
+                <div className="dashboard-full fade-in" style={{ display: "flex", gap: "0.75rem", alignItems: "flex-start", flexWrap: "wrap", marginBottom: "1rem" }}>
                   <div>
                     <div
                       className="mono"
@@ -592,23 +708,30 @@ export default function Home() {
 
               {/* ── Verdict Card ── */}
               {finalDecision && (
-                <VerdictCard className="dashboard-full" decision={finalDecision} />
+                <VerdictCard className="dashboard-full fade-in delay-1" decision={finalDecision} />
+              )}
+
+              {/* ── Financials Chart ── */}
+              {state.fundamentals && state.fundamentals.length > 0 && (
+                <FinancialsChart fundamentals={state.fundamentals} />
               )}
 
               {/* ── Score Breakdown ── */}
               {quant && (
-                <Card>
+                <Card className="fade-in delay-3">
                   <SectionTitle>Quantitative Scores</SectionTitle>
                   <ScoreBar
                     label="Piotroski F-Score"
                     value={quant.piotroski?.score ?? null}
                     max={9}
+                    history={quant.history?.map((h) => h.piotroski) ?? []}
                     sublabel={quant.piotroski ? `${quant.piotroski.band} — ${quant.piotroski.checks.filter((c) => c.passed).length}/9 checks passed` : undefined}
                   />
                   <ScoreBar
                     label={`Altman Z-Score${quant.altman ? ` (${quant.altman.zone})` : ""}`}
                     value={quant.altman ? Math.min(quant.altman.z, 5) : null}
                     max={5}
+                    history={quant.history?.map((h) => h.altman ? Math.min(h.altman, 5) : null) ?? []}
                     sublabel={quant.altman ? `Z = ${quant.altman.z.toFixed(2)} · Safe > 2.99, Grey 1.81–2.99, Distress ≤ 1.81` : undefined}
                   />
                   {quant.altman && (
@@ -696,7 +819,7 @@ export default function Home() {
 
               {/* ── Valuation ── */}
               {state.valuation && (
-                <Card>
+                <Card className="fade-in delay-4">
                   <SectionTitle>Valuation</SectionTitle>
                   <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap", marginBottom: "0.875rem" }}>
                     <VerdictBadge
@@ -960,13 +1083,21 @@ export default function Home() {
 }
 
 // ── Verdict Card Component ──
-function VerdictCard({ decision }: { decision: NonNullable<AgentState["finalDecision"]> }) {
+function VerdictCard({ decision, className = "" }: { decision: NonNullable<AgentState["finalDecision"]>; className?: string }) {
   const isInvest = decision.decision === "INVEST";
   const color = isInvest ? "var(--invest)" : "var(--pass)";
   const bg = isInvest ? "var(--invest-bg)" : "var(--pass-bg)";
 
+  const isRateLimited = decision.reasoning.includes("429 Too Many Requests");
+  const displayReasoning = isRateLimited
+    ? "⚠️ API Rate Limit Exceeded: Please wait a minute before running another search. The LLM nodes failed due to quota restrictions."
+    : decision.reasoning.includes("GoogleGenerativeAI Error") 
+      ? "⚠️ API Error: " + decision.reasoning.split("[GoogleGenerativeAI Error]:")[1]?.substring(0, 150) + "..."
+      : decision.reasoning;
+
   return (
     <Card
+      className={className}
       style={{
         background: bg,
         border: `1px solid ${color}`,
@@ -1015,12 +1146,16 @@ function VerdictCard({ decision }: { decision: NonNullable<AgentState["finalDeci
         <div
           style={{
             fontSize: "0.8rem",
-            color: "var(--muted)",
+            color: isRateLimited ? "var(--pass)" : "var(--muted)",
             marginBottom: "1rem",
             lineHeight: 1.7,
+            background: isRateLimited ? "var(--ledger-raised)" : "transparent",
+            padding: isRateLimited ? "0.5rem" : "0",
+            borderRadius: "4px",
+            borderLeft: isRateLimited ? `2px solid var(--pass)` : "none"
           }}
         >
-          {decision.reasoning}
+          {displayReasoning}
         </div>
 
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>

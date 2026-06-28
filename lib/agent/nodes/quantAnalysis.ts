@@ -56,6 +56,33 @@ export async function quantAnalysis(
     errors.push(`Greenblatt: ${err instanceof Error ? err.message : String(err)}`);
   }
 
+  // ── History (Up to 5 years) ──
+  const history: { year: number; piotroski: number | null; altman: number | null }[] = [];
+  
+  for (let i = 0; i < state.fundamentals.length; i++) {
+    const curr = state.fundamentals[i];
+    const prev = state.fundamentals[i + 1] ?? null;
+    
+    let histPiotroski = null;
+    try {
+      histPiotroski = computePiotroski(curr, prev).score;
+    } catch {}
+
+    let histAltman = null;
+    try {
+      histAltman = computeAltman(curr, marketCap).z;
+    } catch {}
+
+    history.push({
+      year: curr.year,
+      piotroski: histPiotroski,
+      altman: histAltman,
+    });
+  }
+
+  // Reverse so it's chronological (oldest to newest) for charting
+  history.reverse();
+
   // ── Composite Score ──
   const compositeResult = computeComposite(piotroski, altman, greenblatt);
 
@@ -66,6 +93,7 @@ export async function quantAnalysis(
       greenblatt,
       compositeScore: compositeResult?.score ?? null,
       compositeLabel: compositeResult?.label ?? null,
+      history,
       errors,
     },
     ...(errors.length > 0 ? { errors } : {}),

@@ -81,6 +81,7 @@ export interface QuantResult {
   greenblatt: GreenblattResult | null;
   compositeScore: number | null;
   compositeLabel: "Strong" | "Adequate" | "Weak" | null;
+  history: { year: number; piotroski: number | null; altman: number | null }[];
   errors: string[];
 }
 
