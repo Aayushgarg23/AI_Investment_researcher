@@ -1,0 +1,31 @@
+﻿data: {"node":"resolveCompany","state":{"resolutionFailed":true,"resolutionNote":"No public listing found for \"txla\". It may be private, delisted, or spelled differently — try the ticker directly (e.g. \"NVDA\" instead of \"Nvidia\")."}}
+
+data: {"node":"fetchFundamentals","state":{"fundamentals":[]}}
+
+data: {"node":"fetchNewsSentiment","state":{"news":null}}
+
+data: {"node":"fetchQualitative","state":{"qualitative":null}}
+
+data: {"node":"quantAnalysis","state":{"quant":{"piotroski":null,"altman":null,"greenblatt":null,"compositeScore":null,"compositeLabel":null,"errors":["No fundamentals data available for quantitative analysis"]}}}
+
+data: {"node":"valuationAnalysis","state":{"valuation":{"verdict":"Unclear","pegRatio":null,"grahamNumber":null,"currentPrice":null,"notes":["Insufficient data for valuation analysis"]}}}
+
+data: {"node":"riskAssessment","state":{"risk":{"level":"High","flags":["Company could not be resolved to a public listing — all data unavailable"]}}}
+
+data: {"node":"riskAssessment","state":{"risk":{"level":"High","flags":["Company could not be resolved to a public listing — all data unavailable"]}}}
+
+data: {"node":"synthesize","state":{"bullCase":{"thesis":"Company could not be verified as a public entity.","supportingPoints":[],"preliminaryLean":"PASS","confidence":"High"}}}
+
+data: {"node":"synthesize","state":{"bullCase":{"thesis":"Company could not be verified as a public entity.","supportingPoints":[],"preliminaryLean":"PASS","confidence":"High"}}}
+
+data: {"node":"devilsAdvocate","state":{"bearCase":{"counterThesis":"No public company data exists to evaluate.","risks":["Cannot assess a company with no verifiable public listing"],"wouldChangeLeanTo":"PASS"}}}
+
+data: {"node":"finalVerdict","state":{"finalDecision":{"decision":"PASS","conviction":"High","oneLiner":"PASS — couldn't verify a public listing for \"txla\".","reasoning":"InvestIQ could not resolve \"txla\" to a publicly traded company. This may mean the company is private, recently delisted, or the name was entered differently than it appears on exchanges. Without verified public financial data, no investment recommendation can be made. Try entering the ticker symbol directly (e.g. \"NVDA\" instead of \"Nvidia Corporation Ltd\").","keyReasons":["\"txla\" could not be matched to a public ticker","No financial statements or market data available","Investment analysis requires verifiable public filing data"],"keyRisks":["If this company is real and public, try the ticker symbol directly","If recently IPO'd, data may not yet be indexed by FMP"],"whatWouldChangeOurMind":["Provide the exact ticker symbol (e.g. 'TSLA', 'RELIANCE.NS')","Confirm the company is publicly listed on a major exchange"]}}}
+
+data: {"node":"devilsAdvocate","state":{"bearCase":{"counterThesis":"No public company data exists to evaluate.","risks":["Cannot assess a company with no verifiable public listing"],"wouldChangeLeanTo":"PASS"}}}
+
+data: {"node":"finalVerdict","state":{"finalDecision":{"decision":"PASS","conviction":"High","oneLiner":"PASS — couldn't verify a public listing for \"txla\".","reasoning":"InvestIQ could not resolve \"txla\" to a publicly traded company. This may mean the company is private, recently delisted, or the name was entered differently than it appears on exchanges. Without verified public financial data, no investment recommendation can be made. Try entering the ticker symbol directly (e.g. \"NVDA\" instead of \"Nvidia Corporation Ltd\").","keyReasons":["\"txla\" could not be matched to a public ticker","No financial statements or market data available","Investment analysis requires verifiable public filing data"],"keyRisks":["If this company is real and public, try the ticker symbol directly","If recently IPO'd, data may not yet be indexed by FMP"],"whatWouldChangeOurMind":["Provide the exact ticker symbol (e.g. 'TSLA', 'RELIANCE.NS')","Confirm the company is publicly listed on a major exchange"]}}}
+
+data: {"done":true}
+
+

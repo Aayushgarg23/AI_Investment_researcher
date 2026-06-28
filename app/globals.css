@@ -1,0 +1,191 @@
+/* app/globals.css */
+/* InvestIQ — Institutional Fintech Dashboard Theme */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+@import "tailwindcss";
+
+:root {
+  /* Core Institutional Dark Theme (Zinc/Slate base) */
+  --ledger:         #09090B; /* Zinc 950 - Deepest background */
+  --ledger-raised:  #18181B; /* Zinc 900 - Card background */
+  --ledger-line:    #27272A; /* Zinc 800 - Crisp borders */
+  --ledger-hover:   #3F3F46; /* Zinc 700 - Hover state */
+  
+  --parchment:      #FAFAFA; /* Zinc 50 - Primary text */
+  --muted:          #A1A1AA; /* Zinc 400 - Secondary text */
+  --muted-dark:     #71717A; /* Zinc 500 - Tertiary text */
+  
+  /* Financial Accent (Gold/Bronze) */
+  --amber:          #FBBF24; /* Amber 400 */
+  --amber-dim:      rgba(251, 191, 36, 0.15);
+  
+  /* Core Status Indicators */
+  --invest:         #10B981; /* Emerald 500 */
+  --invest-bg:      rgba(16, 185, 129, 0.1);
+  --pass:           #EF4444; /* Red 500 */
+  --pass-bg:        rgba(239, 68, 68, 0.1);
+
+  /* Typography */
+  --font-sans:    'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono:    'IBM Plex Mono', 'Courier New', monospace;
+}
+
+/* ── Base Reset ── */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--ledger);
+  color: var(--parchment);
+  font-family: var(--font-sans);
+  font-size: 0.875rem; /* Slightly smaller base font for dense data */
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+/* ── Typography ── */
+h1, h2, h3, h4 {
+  font-family: var(--font-sans);
+  color: var(--parchment);
+  margin: 0;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  letter-spacing: -0.02em;
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--ledger);
+  border-left: 1px solid var(--ledger-line);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--ledger-line);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--muted-dark);
+}
+
+/* ── Hairline rules ── */
+hr {
+  border: none;
+  border-top: 1px solid var(--ledger-line);
+  margin: 1.5rem 0;
+}
+
+/* ── Links ── */
+a {
+  color: var(--amber);
+  text-decoration: none;
+  transition: all 0.15s ease;
+}
+a:hover {
+  text-decoration: underline;
+}
+
+/* ── Institutional Cards (Flat, Crisp) ── */
+.research-card {
+  background: var(--ledger-raised);
+  border: 1px solid var(--ledger-line);
+  border-radius: 4px; /* Sharper corners */
+  padding: 1.25rem;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  transition: border-color 0.15s ease;
+  position: relative;
+}
+
+.research-card-header {
+  border-bottom: 1px solid var(--ledger-line);
+  padding-bottom: 0.75rem;
+  margin-bottom: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* ── Progress bar animation ── */
+@keyframes progressFill {
+  from { width: 0%; }
+  to   { width: var(--bar-width); }
+}
+
+.score-bar-fill {
+  animation: progressFill 0.5s ease-out forwards;
+}
+
+/* ── Dashboard Grid Layout ── */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+}
+
+.dashboard-full {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 1024px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Inputs & Buttons ── */
+.fin-input {
+  background: var(--ledger);
+  border: 1px solid var(--ledger-line);
+  color: var(--parchment);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  padding: 0.5rem 0.75rem;
+  transition: border-color 0.15s ease;
+  outline: none;
+  width: 100%;
+}
+.fin-input:focus {
+  border-color: var(--amber);
+}
+
+.fin-button {
+  background: var(--amber);
+  color: var(--ledger);
+  border: none;
+  border-radius: 4px;
+  font-weight: 600;
+  font-family: var(--font-sans);
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+  width: 100%;
+  margin-top: 0.75rem;
+}
+.fin-button:hover:not(:disabled) {
+  opacity: 0.9;
+}
+.fin-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background: var(--ledger-line);
+  color: var(--muted);
+}
